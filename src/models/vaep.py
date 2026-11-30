@@ -11,6 +11,7 @@ import xgboost as xgb
 from tqdm import tqdm
 from sklearn.metrics import roc_auc_score, brier_score_loss, log_loss
 
+import socceraction.spadl as spadl
 import socceraction.vaep.features as fs
 import socceraction.vaep.labels as lab
 import socceraction.vaep.formula as vf
@@ -24,6 +25,13 @@ XFNS = [fs.actiontype_onehot, fs.result_onehot, fs.bodypart_onehot,
 FEATURES = path("data", "processed", "vaep_features.parquet")
 LABELS = path("data", "processed", "vaep_labels.parquet")
 
+# Versão da lógica de geração das features. Aumente sempre que build_features
+# mudar: o cache gravado com outra versão passa a ser tratado como desatualizado.
+#   1 = versão inicial (espelhava as coordenadas do time visitante, ver abaixo)
+#   2 = orientação corrigida
+FEATURES_VERSION = 2
+VERSION_FILE = path("data", "processed", "vaep_features.version")
+
 
 def build_features(actions: pd.DataFrame, meta: pd.DataFrame, nb_prev: int, horizon: int
                    ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -35,7 +43,15 @@ def build_features(actions: pd.DataFrame, meta: pd.DataFrame, nb_prev: int, hori
     Xs, Ys = [], []
     for gid, ga in tqdm(actions.groupby("game_id", sort=False), desc="vaep features"):
         ga = ga.sort_values(["period_id", "time_seconds", "action_id"])
-        gs = fs.gamestates(ga, nb_prev_actions=nb_prev)
+        # O corpus já está salvo com os DOIS times atacando da esquerda para a
+        # direita (loader.fetch_game). A função fs.play_left_to_right espera o
+        # referencial original da SPADL (mandante →, visitante ←) e espelha o
+        # visitante; aplicada direto sobre o corpus, espelharia o visitante pela
+        # segunda vez e colocaria as ações dele no campo errado. Por isso o
+        # referencial original é restaurado antes de montar os estados de jogo
+        # (spadl.play_left_to_right é a própria inversa e devolve uma cópia).
+        src = spadl.play_left_to_right(ga, home[gid])
+        gs = fs.gamestates(src, nb_prev_actions=nb_prev)
         gs = fs.play_left_to_right(gs, home[gid])
         X = pd.concat([f(gs) for f in XFNS], axis=1)
         Y = pd.concat([lab.scores(ga, horizon), lab.concedes(ga, horizon)], axis=1)
@@ -48,6 +64,15 @@ def build_features(actions: pd.DataFrame, meta: pd.DataFrame, nb_prev: int, hori
 
 def save_features(X, Y):
     X.to_parquet(FEATURES); Y.to_parquet(LABELS)
+    VERSION_FILE.write_text(str(FEATURES_VERSION), encoding="utf-8")
+
+
+def cached_version() -> int:
+    """Versão da lógica que gerou o cache (1 se o arquivo de versão não existir)."""
+    try:
+        return int(VERSION_FILE.read_text(encoding="utf-8").strip())
+    except Exception:
+        return 1
 
 
 def load_features():
@@ -60,6 +85,8 @@ def features_are_stale(actions: pd.DataFrame) -> bool:
     Acontece quando configs/data.yaml muda e o corpus é remontado.
     """
     if not FEATURES.exists():
+        return True
+    if cached_version() != FEATURES_VERSION:
         return True
     try:
         X = pd.read_parquet(FEATURES, columns=[])
@@ -75,8 +102,9 @@ def require_fresh_features(actions: pd.DataFrame):
     """
     if features_are_stale(actions):
         raise RuntimeError(
-            "O cache de features do VAEP não corresponde ao corpus atual "
-            "(provavelmente configs/data.yaml mudou desde a última geração).\n"
+            "O cache de features do VAEP não corresponde ao corpus atual ou foi gerado "
+            "por uma versão antiga do código (configs/data.yaml mudou, ou a lógica das "
+            "features foi corrigida).\n"
             "Regenere com:\n"
             "    python scripts/04_fit_vaep.py --rebuild-features\n"
             "ou apague data/processed/vaep_features.parquet e rode de novo.")

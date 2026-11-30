@@ -1,0 +1,92 @@
+CORREÇÃO DO VAEP E COMPARAÇÃO VISUAL POR JOGADOR
+================================================
+
+Extraia este zip por cima da pasta do projeto (C:\tcc-xt-vaep), aceitando
+substituir os arquivos. Conteúdo:
+
+  src/models/vaep.py                 ALTERADO  correção da orientação + versão do cache
+  scripts/04_fit_vaep.py             ALTERADO  regenera o cache antigo e arquiva curvas antigas
+  run_all.py                         ALTERADO  etapas novas: orient, concord, perfis
+  requirements.txt                   ALTERADO  pyarrow>=14,<26
+  scripts/14_player_compare.py       NOVO      xT x VAEP no campo: zagueiro, meio campista, atacante
+  scripts/15_check_orientation.py    NOVO      diagnóstico da orientação (segundos, não treina nada)
+  tests/test_vaep_orientation.py     NOVO      teste que falha no código antigo e passa no novo
+  exemplo_corpus_de_teste/           figuras de exemplo (114 partidas; NÃO são resultados do TCC)
+
+
+1. O PROBLEMA ENCONTRADO
+
+O corpus é salvo com os dois times atacando da esquerda para a direita
+(src/data/loader.py). Em build_features, a função fs.play_left_to_right da
+socceraction era aplicada sobre esse corpus e espelhava o visitante pela
+segunda vez. Resultado: em quase metade das ações (as do visitante) as
+features de localização do VAEP ficavam no campo errado. O xT não é afetado.
+
+Para ver na sua máquina, ANTES de regenerar qualquer coisa:
+
+    python scripts/15_check_orientation.py
+
+No corpus de teste o código antigo deu: finalizações do visitante com x médio
+de 14,0 m nas features (91,0 m no corpus) e distância média ao gol de 91,4 m.
+Depois da correção: 91,0 m e 16,3 m, iguais às do mandante.
+
+
+2. COMO RODAR DE NOVO
+
+  a) Guarde os resultados atuais:
+         xcopy outputs outputs_antes_correcao /E /I
+     (ou faça um commit antes de começar)
+
+  b) Rode a partir da etapa vaep:
+         python run_all.py --from vaep
+     O cache antigo de features é detectado sozinho (arquivo de versão) e
+     regenerado. As curvas antigas (outputs/curves/*.jsonl) são movidas para
+     outputs/curves/anteriores_<data>, porque o experimento retoma pontos já
+     gravados e, sem isso, manteria os valores antigos do VAEP.
+     Tempo esperado: o mesmo da execução original (features + curvas +
+     variantes).
+
+  c) Tabela de custo: o log acumula as duas execuções. Depois de rodar tudo:
+         copy outputs\logs\cost.csv outputs\logs\cost.csv.bak
+         python fix_cost.py
+         python run_all.py --only cost
+     (confira se o total faz sentido antes de usar)
+
+  d) Me envie a pasta outputs/tables inteira (e outputs/figures) para eu
+     atualizar os números do documento e dos slides.
+
+O que muda: TUDO que depende do VAEP (AUC e Brier, rankings, concordância,
+curvas de estabilidade, generalização, variantes, estudos de caso, postos de
+Messi, Neymar etc.). O que não muda: corpus, divisão ajuste/avaliação, xT e
+linhas de base.
+
+
+3. COMPARAÇÃO VISUAL POR JOGADOR (script 14)
+
+Rode DEPOIS do item 2 (ele usa os modelos salvos e o rankings_full.csv):
+
+    python scripts/14_player_compare.py
+    python scripts/14_player_compare.py --zagueiro "van Dijk" --meio Modric --atacante Messi
+    python scripts/14_player_compare.py --lista DEF      (ou MID, FWD: candidatos com minutos e postos)
+    python scripts/14_player_compare.py --top-n 40 --prefix fig15
+
+Padrão: van Dijk, Modric e Messi. O termo é procurado no nome completo e no
+apelido, sem acento e sem diferenciar maiúsculas.
+
+Saídas em outputs/figures:
+    fig15_painel_acoes.png   3 posições x 2 modelos: as 30 ações de maior valor absoluto
+    fig15_painel_zonas.png   3 posições x 2 modelos: valor por zona de origem, por 90 min
+    fig15_tipos.png          valor por 90 min por família de ação (xT x VAEP)
+    fig15_<jogador>.png      figura individual (ações + zonas), boa para slide
+Saídas em outputs/tables:
+    tab10_player_compare_summary.csv   minutos, postos, fração de ações que o xT valora,
+                                       VAEP ofensivo e defensivo por 90 min
+    tab10_player_compare_types.csv     valor por 90 min por família de ação
+
+Como ler: azul = valor positivo, laranja = valor negativo. Seta = ação com
+deslocamento; estrela = finalização; quadrado = ação defensiva. O xT só
+valora passe, cruzamento e condução bem sucedidos, então finalizações, bola
+parada e ações defensivas aparecem apenas no campo do VAEP.
+
+O script avisa se a soma dos valores do jogador não bater com o
+rankings_full.csv (sinal de que modelos e tabela são de execuções diferentes).

@@ -8,7 +8,7 @@ xgboost>=2.0
 socceraction==1.5.3
 statsbombpy>=1.13
 multimethod<2
-pyarrow>=14
+pyarrow>=14,<26   # pyarrow 26 exige numpy 2, incompatível com a socceraction 1.5.3
 pyyaml>=6
 tqdm>=4.65
 matplotlib>=3.7

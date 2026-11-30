@@ -1,0 +1,5 @@
+threshold,spearman_thr,n_vaep,n_vaep_ci95,n_xt,ratio,ratio_ci95,boot_censored_frac
+xT@8,0.9394,370,233 a 595,8.0,46x,29x a 74x,0.0
+0.90,0.9,165,157 a 171,<=8.0,>=21x,>=20x a 21x,0.0
+0.95,0.95,493,469 a 526,9.8,50x,42x a 63x,0.0
+0.98,0.98,1623,1543 a 1705,21.0,77x,66x a 101x,0.0

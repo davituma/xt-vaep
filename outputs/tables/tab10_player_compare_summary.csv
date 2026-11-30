@@ -1,0 +1,4 @@
+papel,jogador,nome_completo,posicao,minutos,acoes,acoes_valoradas_xt,frac_valoradas_xt,xt_p90,posto_xt,posto_xt_na_posicao,vaep_p90,posto_vaep,posto_vaep_na_posicao,vaep_ofensivo_p90,vaep_defensivo_p90,jogadores_ranqueados,jogadores_na_posicao
+Zagueiro,Virgil van Dijk,Virgil van Dijk,Left Center Back,1452,1492,1133,0.7593833780160858,0.0432938273737354,1580,665,0.1347391212093047,956,323,0.11066542187364567,0.024073699335659053,2316,874
+Meio campista,Luka Modrić,Luka Modrić,Right Center Midfield,1194,1949,1649,0.8460749102103643,0.1639310261651077,242,57,0.2660302692001636,379,126,0.2682891689146982,-0.0022588997145344845,2316,596
+Atacante,Neymar,Neymar da Silva Santos Junior,Left Wing,369,608,453,0.7450657894736842,0.3114625126055484,14,8,0.3668832589932093,189,75,0.3989151756706784,-0.032031916677469116,2316,403

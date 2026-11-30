@@ -42,6 +42,14 @@ etapa falhar, para e mostra onde; corrija e retome com `--from`.
 | 07 | `07_generalization.py` | A.8 | **Tabela 6** |
 | 08 | `08_case_studies.py` | A.6 | **Fig. 11** (uma por jogador) |
 | 09 | `09_cost_report.py` | A.7 | **Tabela 7** + `environment.csv` |
+| 10 | `10_lookup_players.py` | validação | postos de jogadores de referência |
+| 11 | `11_player_figures.py` | validação | figuras de jogadores de referência |
+| 12 | `12_stability_variants.py` | sensibilidade | variantes do VAEP (regularizado, encolhimento) |
+| 13 | `13_concordance_full.py` | comparação | concordância no conjunto completo |
+| 14 | `14_player_compare.py` | validação | comparação de jogadores no campo |
+| 15 | `15_check_orientation.py` | VAEP | conferência da orientação das ações |
+| 16 | `16_more_repetitions.py` | curvas | completa as curvas até 20 sorteios por tamanho |
+| 17 | `17_more_variants.py` | sensibilidade | completa as variantes do VAEP até 20 sorteios |
 
 ```bash
 make discover          # 1. veja o relatório, ajuste configs/data.yaml
@@ -53,6 +61,25 @@ make curves gen cases cost   # 5. experimentos e relatórios
 
 Ou `make all` depois de ajustar as configs. Todos os scripts retomam de onde
 pararam; `06` grava linha a linha em `outputs/curves/stability.jsonl`.
+
+## Resultados do TC (vinte sorteios)
+
+Os números do TC usam vinte sorteios por tamanho nas curvas (8 a 512 partidas) e
+nas variantes do VAEP (8 a 256 partidas); `run_all.py` roda cinco. Depois do
+comando único, rode:
+
+```bash
+python scripts/16_more_repetitions.py --sizes 8 16 32 64 128 256 512
+python scripts/17_more_variants.py
+```
+
+Os dois usam as mesmas sementes do experimento principal, não refazem sorteios já
+gravados e podem ser interrompidos e retomados. O 16 confere a reprodutibilidade
+antes de começar e gera `tab05_stability.csv`, `tab05b_stability_reps.csv`,
+`tab05c_paired_tests.csv` e `tab05d_equivalence.csv`; o 17 gera
+`tab09_variants_schedule.csv` e `tab12_sintese_variantes.csv`. Os arquivos
+`outputs/curves/stability.jsonl` e `outputs/curves/stability_variants_schedule.jsonl`
+da execução reportada no TC estão versionados no repositório.
 
 ## Configuração
 
@@ -88,7 +115,7 @@ src/
   models/     xt.py (implementação própria + diagnósticos N(z)), vaep.py (socceraction+XGBoost)
   evaluation/ rankings, stability (3 métricas + bootstrap), plots
   experiments/ stability_curves, generalization
-scripts/      00–09, na ordem
+scripts/      00–17, na ordem
 tests/        xT (convergência, monotonicidade, equivalência com referência), métricas
 outputs/      figures/ tables/ curves/ logs/cost.csv
 ```

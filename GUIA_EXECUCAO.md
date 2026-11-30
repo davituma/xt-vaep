@@ -1,6 +1,8 @@
 # Guia de execução — passo a passo
 
 Instruções para rodar o projeto do zero em Windows, macOS ou Linux.
+Os números de tabela e figura citados neste guia seguem os nomes dos arquivos
+gerados (tab05, fig06 etc.), não a numeração do TC; a correspondência está no README.
 Não precisa de GPU. Precisa de internet só no download dos dados.
 
 ---
@@ -13,7 +15,7 @@ Não precisa de GPU. Precisa de internet só no download dos dados.
 | pip | qualquer recente | `python -m pip --version` |
 | Git | opcional | só se for clonar em vez de descompactar |
 | Espaço em disco | ~3 GB | dados brutos + features |
-| RAM | 4 GB mínimo, 8 GB confortável | — |
+| RAM | 4 GB no corpus de teste; o corpus completo do TC chegou a 10,3 GB de pico (16 GB ou mais) | — |
 
 **Python 3.13 não funciona** (socceraction 1.5.3 depende de numpy<2).
 Se sua máquina só tem 3.13, instale 3.12 em paralelo: https://www.python.org/downloads/
@@ -89,7 +91,7 @@ abaixo — o resultado é o mesmo.
 python -m pytest tests -q
 ```
 
-Esperado: `8 passed`. Se falhar, não siga — cole o erro e resolva antes.
+Esperado: `11 passed`. Se falhar, não siga — cole o erro e resolva antes.
 
 ---
 
@@ -192,6 +194,12 @@ python scripts/06_stability_curves.py
 
 Grava linha a linha em `outputs/curves/stability.jsonl` — pode interromper e
 retomar. Gera **Tabela 5** e **Figuras 6 a 10**.
+
+Para chegar aos vinte sorteios usados no TC, rode em seguida:
+```bash
+python scripts/16_more_repetitions.py --sizes 8 16 32 64 128 256 512
+python scripts/17_more_variants.py
+```
 
 Se quiser só refazer as figuras sem recalcular:
 ```bash
