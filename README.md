@@ -9,7 +9,7 @@ de partidas de ajuste, com StatsBomb Open Data e bibliotecas de código aberto.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest tests -q                            # 8 testes devem passar
+python -m pytest tests -q                            # 11 testes devem passar
 ```
 
 Requer Python 3.10–3.12. `numpy<2` é obrigatório (socceraction 1.5.3).
@@ -30,26 +30,29 @@ etapa falhar, para e mostra onde; corrija e retome com `--from`.
 
 ## Pipeline (etapa a etapa)
 
-| # | Script | Etapa (Apêndice A) | Produz |
+| # | Script | Seção do TC | Produz (numeração do TC) |
 |---|---|---|---|
-| 00 | `00_discover.py` | A.2 | `coverage_report.csv` — partidas por competição no acervo |
-| 01 | `01_download.py` | A.2 | `data/raw/<game>.parquet` (SPADL por partida, com retomada) |
-| 02 | `02_build_corpus.py` | A.2/A.3 | corpus, split, **Tabela 1**, validação de gols |
-| 03 | `03_fit_xt.py` | A.4 | xT + validação vs. referência, **Fig. 2–3** |
-| 04 | `04_fit_vaep.py` | A.5 | features (cache), classificadores, **Tabela 2, Fig. 4** |
-| 05 | `05_compare.py` | A.6 | rankings, concordância, linhas de base, **Tabelas 3–4, Fig. 5** |
-| 06 | `06_stability_curves.py` | A.7 | **curvas de estabilidade — Tabela 5, Fig. 6–10** |
-| 07 | `07_generalization.py` | A.8 | **Tabela 6** |
-| 08 | `08_case_studies.py` | A.6 | **Fig. 11** (uma por jogador) |
-| 09 | `09_cost_report.py` | A.7 | **Tabela 7** + `environment.csv` |
-| 10 | `10_lookup_players.py` | validação | postos de jogadores de referência |
-| 11 | `11_player_figures.py` | validação | figuras de jogadores de referência |
-| 12 | `12_stability_variants.py` | sensibilidade | variantes do VAEP (regularizado, encolhimento) |
-| 13 | `13_concordance_full.py` | comparação | concordância no conjunto completo |
-| 14 | `14_player_compare.py` | validação | comparação de jogadores no campo |
-| 15 | `15_check_orientation.py` | VAEP | conferência da orientação das ações |
-| 16 | `16_more_repetitions.py` | curvas | completa as curvas até 20 sorteios por tamanho |
-| 17 | `17_more_variants.py` | sensibilidade | completa as variantes do VAEP até 20 sorteios |
+| 00 | `00_discover.py` | 2.2.2 | `coverage_report.csv`: partidas por competição no acervo |
+| 01 | `01_download.py` | 2.2.2 e 2.2.3 | `data/raw/<game>.parquet` (SPADL por partida, com retomada) |
+| 02 | `02_build_corpus.py` | 2.2.2 e 2.2.4 | corpus validado, partição, Tabela 2 |
+| 03 | `03_fit_xt.py` | 2.2.5 | mapa de valores, diagnósticos de N(z), Figuras 8 e 9 |
+| 04 | `04_fit_vaep.py` | 2.2.6 | atributos (cache), classificadores, Tabela 3, Figura 10 |
+| 05 | `05_compare.py` | 2.2.12 | rankings, concordância, linhas de base, Tabelas 4 a 6, Figura 11 |
+| 06 | `06_stability_curves.py` | 2.2.9 | curvas de estabilidade, Tabela 7, Figuras 12 a 16 |
+| 07 | `07_generalization.py` | 2.2.11 | Tabela 8 |
+| 08 | `08_case_studies.py` | 2.3.8 | Tabela 9, Figura 17 |
+| 09 | `09_cost_report.py` | 2.3.9 | Tabela 11 e `environment.csv` |
+| 10 | `10_lookup_players.py` | 2.2.12 | postos de jogadores de referência (10, 11 e 14 juntos: Tabela 10, Figuras 18 e 19) |
+| 11 | `11_player_figures.py` | 2.2.12 | figuras de jogadores de referência |
+| 12 | `12_stability_variants.py` | 2.2.10 | variantes do VAEP, Tabela 12 |
+| 13 | `13_concordance_full.py` | 2.3.4 | concordância no conjunto completo |
+| 14 | `14_player_compare.py` | 2.2.12 | comparação de jogadores no campo |
+| 15 | `15_check_orientation.py` | 2.2.6 | conferência da orientação das ações |
+| 16 | `16_more_repetitions.py` | 2.2.9 | completa as curvas até 20 sorteios por tamanho |
+| 17 | `17_more_variants.py` | 2.2.10 | completa as variantes do VAEP até 20 sorteios |
+
+Os nomes dos arquivos gerados (`tab05_stability.csv`, `fig06_stability_spearman.png` etc.)
+seguem a numeração antiga do projeto; a coluna acima dá a numeração do TC.
 
 ```bash
 make discover          # 1. veja o relatório, ajuste configs/data.yaml
